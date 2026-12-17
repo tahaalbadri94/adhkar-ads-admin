@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>إدارة الإعلانات · بكرةً وأصيلاً</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  :root { --paper:#F2F4F8; --surface:#fff; --sunk:#E9EDF4; --ink:#18223F; --ink-2:#4F5A78; --ink-3:#7F89A6;
+          --lapis:#2B4C9E; --gold:#B08A3A; --gold-ink:#8A6A24; --gold-line:#D9C79B; --line:#E0E5EE; --track:#E6EAF2;
+          --ok:#2E7656; --bad:#B3261E; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans Arabic", system-ui, sans-serif; font-size:16px; line-height:1.6; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 60px; }
+  h1 { font-family:"Amiri", serif; font-size:26px; margin:6px 0 0; }
+  .sub { color:var(--ink-3); font-size:13px; }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+  .pad { padding:16px; }
+  label { display:block; font-size:13px; color:var(--ink-3); margin:12px 0 5px; }
+  input, textarea, select { width:100%; font:inherit; color:var(--ink); background:var(--sunk); border:1px solid transparent; border-radius:12px; padding:10px 14px; }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--lapis); background:#fff; }
+  textarea { min-height:70px; resize:vertical; }
+  .ltr { direction:ltr; text-align:left; }
+  .row2 { display:flex; gap:10px; } .row2 > div { flex:1; min-width:0; }
+  .btn { display:inline-block; font:inherit; font-weight:600; border:0; border-radius:999px; padding:0 20px; height:46px; cursor:pointer; background:var(--lapis); color:#fff; }
+  .btn.wide { width:100%; margin-top:18px; }
+  .btn.ghost { background:transparent; color:var(--lapis); height:auto; padding:6px 4px; }
+  .btn.danger { background:transparent; color:var(--bad); height:auto; padding:6px 4px; }
+  .btn:disabled { opacity:.5; }
+  .chips { display:flex; gap:8px; margin-bottom:14px; }
+  .chip { flex:1; text-align:center; padding:10px 6px; }
+  .chip b { display:block; font-size:20px; } .chip span { font-size:12px; color:var(--ink-3); }
+  .sec { font-size:14px; font-weight:600; color:var(--ink-2); margin:16px 6px 8px; }
+  .item { display:flex; align-items:center; gap:12px; padding:12px 14px; }
+  .item + .item { border-top:1px solid var(--line); }
+  .item img, .item .noimg { width:56px; height:56px; border-radius:12px; object-fit:cover; background:var(--sunk); flex:none; }
+  .item .tx { flex:1; min-width:0; }
+  .item .tx b { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item .tx span { display:block; font-size:12.5px; color:var(--ink-3); }
+  .pill { display:inline-block; font-size:11.5px; font-weight:600; border-radius:999px; padding:0 8px; line-height:20px; margin-top:3px; }
+  .p-live { background:#E3F1EA; color:var(--ok); } .p-sch { background:#FBEBD3; color:#9A6100; } .p-off { background:var(--sunk); color:var(--ink-3); }
+  .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+  .sw { position:relative; width:46px; height:28px; border-radius:999px; background:var(--track); border:0; cursor:pointer; flex:none; }
+  .sw::after { content:""; position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:.15s; }
+  .sw.on { background:var(--lapis); } .sw.on::after { right:21px; }
+  .add { display:block; width:100%; margin-top:12px; height:52px; border:1.5px dashed var(--gold-line); border-radius:18px; background:transparent; color:var(--lapis); font:inherit; font-weight:600; cursor:pointer; }
+  .note { font-size:13px; color:var(--ink-2); margin:12px 6px 0; }
+  .msg { margin:10px 0 0; font-size:14px; } .msg.err { color:var(--bad); } .msg.ok { color:var(--ok); }
+  .imgs { display:flex; flex-wrap:wrap; gap:8px; }
+  .imgs .th { position:relative; width:104px; height:60px; border-radius:10px; overflow:hidden; background:var(--sunk); }
+  .imgs .th img { width:100%; height:100%; object-fit:cover; display:block; }
+  .imgs .th b { position:absolute; top:3px; left:3px; width:22px; height:22px; line-height:21px; text-align:center; border-radius:50%; background:rgba(24,34,63,.75); color:#fff; font-size:14px; cursor:pointer; }
+  .imgs .th i { position:absolute; bottom:3px; right:5px; font-style:normal; font-size:11px; color:#fff; background:rgba(24,34,63,.6); border-radius:6px; padding:0 5px; }
+  .imgs .addimg { width:104px; height:60px; border:1.5px dashed var(--gold-line); border-radius:10px; background:#fff; color:var(--lapis); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .hidden { display:none !important; }
+  /* معاينة اللوحة مثل التطبيق */
+  .prev-t { font-size:13px; color:var(--ink-3); margin:18px 6px 6px; }
+  .adb { background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px 12px 14px; }
+  .adb-head { display:flex; justify-content:space-between; align-items:center; padding:0 4px 10px; }
+  .adb-tag { font-size:12px; font-weight:600; color:var(--gold-ink); border:1px solid var(--gold-line); border-radius:999px; padding:0 10px; line-height:22px; }
+  .adb-why { font-size:12px; color:var(--ink-3); }
+  .adb-media { position:relative; height:150px; border-radius:12px; overflow:hidden; background:var(--sunk); }
+  .adb-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .8s; }
+  .adb-img.on { opacity:1; }
+  .adb-body { padding:12px 4px 0; }
+  .adb-from { font-size:12.5px; color:var(--ink-3); }
+  .adb-title { font-family:"Amiri", serif; font-weight:700; font-size:21px; line-height:1.45; margin:2px 0 0; }
+  .adb-text { font-size:14px; color:var(--ink-2); margin:2px 0 0; }
+  .adb-foot { margin-top:12px; }
+  .adb-btn { display:inline-block; height:42px; line-height:42px; padding:0 20px; border-radius:999px; background:var(--lapis); color:#fff; font-weight:600; font-size:15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- إعداد أول مرة -->
+  <section id="v-setup" class="hidden">
+    <div class="bar"><div><h1>ربط القاعدة</h1><div class="sub">مرة وحدة بس، ينحفظ بهالمتصفح</div></div></div>
+    <div class="panel pad">
+      <label>Project URL</label><input id="s-url" class="ltr" placeholder="https://xxxx.supabase.co">
+      <label>anon public key</label><textarea id="s-key" class="ltr" placeholder="eyJ..."></textarea>
+      <button class="btn wide" id="s-save">حفظ</button>
+      <p class="msg" id="s-msg"></p>
+    </div>
+  </section>
+
+  <!-- تسجيل الدخول -->
+  <section id="v-login" class="hidden">
+    <div class="bar"><div><h1>إدارة الإعلانات</h1><div class="sub">بكرةً وأصيلاً</div></div></div>
+    <form class="panel pad" id="f-login">
+      <label>الإيميل</label><input id="l-email" type="email" class="ltr" autocomplete="username" required>
+      <label>الرمز</label><input id="l-pass" type="password" class="ltr" autocomplete="current-password" required>
+      <button class="btn wide" type="submit">دخول</button>
+      <p class="msg" id="l-msg"></p>
+    </form>
+    <p class="note hidden"><button class="btn ghost" id="l-reset">تغيير ربط القاعدة</button></p>
+  </section>
+
+  <!-- التحقق بخطوتين -->
+  <section id="v-mfa" class="hidden">
+    <div class="bar"><div><h1>التحقق بخطوتين</h1><div class="sub">Google Authenticator</div></div></div>
+    <div class="panel pad">
+      <div id="m-enroll" class="hidden">
+        <p>أول مرة بس: افتح تطبيق Google Authenticator، دوس + ثم «مسح رمز QR»، وامسح هذا الرمز.</p>
+        <p style="text-align:center"><img id="m-qr" alt="QR" style="width:220px;height:220px;background:#fff;padding:8px;border-radius:8px"></p>
+        <p>إذا ما كدرت تمسح، اختار «إدخال مفتاح الإعداد» واكتب هذا المفتاح:</p>
+        <p class="ltr" id="m-secret" style="word-break:break-all;font-family:monospace;text-align:center"></p>
+        <p style="text-align:center"><button type="button" class="btn ghost" id="m-copy">نسخ المفتاح</button> <a class="btn ghost" id="m-open" href="#" style="line-height:46px;text-decoration:none">افتح بتطبيق Authenticator</a></p>
+      </div>
+      <form id="f-mfa">
+        <label id="m-label">اكتب الرقم اللي يطلع بالتطبيق (6 أرقام)</label>
+        <input id="m-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" class="ltr" autocomplete="one-time-code" required>
+        <button class="btn wide" type="submit">تأكيد</button>
+        <p class="msg" id="m-msg"></p>
+      </form>
+    </div>
+    <p class="note"><button class="btn ghost" id="m-out">خروج</button></p>
+  </section>
+
+  <!-- القائمة -->
+  <section id="v-list" class="hidden">
+    <div class="bar">
+      <div><h1>إدارة الإعلانات</h1><div class="sub">أي تغيير يوصل للتطبيق بدون تحديث</div></div>
+      <button class="btn ghost" id="b-out">خروج</button>
+    </div>
+    <div class="chips">
+      <div class="panel chip"><b id="c-live">٠</b><span>يظهر الآن</span></div>
+      <div class="panel chip"><b id="c-views">٠</b><span>مشاهدة</span></div>
+      <div class="panel chip"><b id="c-clicks">٠</b><span>ضغطة</span></div>
+    </div>
+    <div class="sec">الإعلانات</div>
+    <div class="panel" id="list"></div>
+    <button class="add" id="b-new">+ إعلان جديد</button>
+    <p class="note">المشاهدة تنحسب مرة وحدة لكل جهاز باليوم. الإعلان يختفي من التطبيق لحاله بعد تاريخ النهاية.</p>
+    <p class="msg" id="list-msg"></p>
+  </section>
+
+  <!-- النموذج -->
+  <section id="v-form" class="hidden">
+    <div class="bar"><h1 id="f-title">إعلان جديد</h1><button class="btn ghost" id="b-cancel">رجوع</button></div>
+    <form class="panel pad" id="f-ad">
+      <label>صور الإعلان (عرضية، لحد ٦ صور تتبدل بالدور)</label>
+      <div class="imgs" id="imgs"></div>
+      <input type="file" id="f-file" accept="image/*" multiple class="hidden">
+      <label>اسم المعلن</label><input id="f-adv" maxlength="60" required>
+      <label>العنوان</label><input id="f-tit" maxlength="60" required>
+      <label>سطر قصير (اختياري)</label><textarea id="f-body" maxlength="140"></textarea>
+      <div class="row2">
+        <div><label>نص الزر</label><input id="f-btn" maxlength="24" value="زيارة"></div>
+        <div><label>الزر يفتح</label><select id="f-kind"><option value="url">رابط</option><option value="wa">واتساب</option><option value="tel">اتصال</option><option value="none">بدون زر</option></select></div>
+      </div>
+      <div id="w-link"><label id="f-link-l">الرابط</label><input id="f-link" class="ltr" placeholder="https://"></div>
+      <div class="row2">
+        <div><label>من</label><input id="f-from" type="date" required></div>
+        <div><label>إلى</label><input id="f-to" type="date" required></div>
+      </div>
+      <div class="row2">
+        <div><label>يبقى ظاهر قبل ما يقلب</label><select id="f-dur"><option value="10">١٠ ثواني</option><option value="15" selected>١٥ ثانية</option><option value="20">٢٠ ثانية</option><option value="30">٣٠ ثانية</option><option value="45">٤٥ ثانية</option><option value="60">دقيقة</option></select></div>
+        <div><label>الترتيب (الأصغر أول)</label><input id="f-sort" type="number" value="0"></div>
+      </div>
+      <div class="row2">
+        <div><label>الحالة</label><select id="f-act"><option value="1">مفعّل</option><option value="0">موقف</option></select></div>
+      </div>
+      <button class="btn wide" type="submit" id="f-save">حفظ ونشر</button>
+      <p class="msg" id="f-msg"></p>
+      <div id="f-del-w" class="hidden" style="text-align:center;margin-top:8px"><button type="button" class="btn danger" id="f-del">حذف الإعلان</button></div>
+    </form>
+    <div class="prev-t">معاينة مثل ما يطلع بالتطبيق</div>
+    <div id="preview"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // تكدر تكتب القيم هنا مباشرة بدل شاشة الربط
+  var SUPABASE_URL = 'https://tjddhhohybtahjhxhfdu.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqZGRoaG9oeWJ0YWhqaHhoZmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTgxNzQsImV4cCI6MjExMzA5NDE3NH0.dY73FVYqCUUUfGXqjkl-f1pIURsvMUNQJZjmFOMZt5U';
+  var BUCKET = 'ad-images';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  var num = function (n) { return String(n).replace(/\d/g, function (d) { return AR[d]; }); };
+  var MONTHS = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+  var fmt = function (d) { var p = d.split('-'); return num(+p[2]) + ' ' + MONTHS[+p[1] - 1]; };
+  var today = function () { return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); };
+
+  var url = SUPABASE_URL || localStorage.getItem('adm.url') || '';
+  var key = SUPABASE_ANON_KEY || localStorage.getItem('adm.key') || '';
+  var sb = null, ads = [], stats = {}, editing = null, pics = [], pvTimer = null, pvIdx = 0;
+  // pics: [{url}] للصور المرفوعة، أو [{blob, url}] للجديدة
+
+  function show(v) { ['setup','login','mfa','list','form'].forEach(function (n) { $('v-' + n).classList.toggle('hidden', n !== v); }); window.scrollTo(0, 0); }
+  function msg(id, text, ok) { var m = $(id); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' err') : ''); }
+  function errText(e) {
+    var m = (e && (e.message || e.error_description)) || String(e);
+    if (/Invalid login/i.test(m)) return 'الإيميل أو الرمز غلط';
+    if (/row-level security|permission|not allowed|violates/i.test(m)) return 'هذا الحساب ما عنده صلاحية إدارة. تأكد إن إيميلك مضاف بجدول ad_admins';
+    if (/Failed to fetch|NetworkError/i.test(m)) return 'ماكو اتصال بالقاعدة. تأكد من النت ومن الرابط';
+    return m;
+  }
+
+  function start() {
+    if (!url || !key || !window.supabase) { show('setup'); $('s-url').value = url; return; }
+    sb = window.supabase.createClient(url, key);
+    sb.auth.getSession().then(function (r) { if (r.data.session) gate(); else show('login'); });
+  }
+
+  // إعداد
+  $('s-save').onclick = function () {
+    var u = $('s-url').value.trim().replace(/\/+$/, ''), k = $('s-key').value.trim();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)) return msg('s-msg', 'الرابط لازم يكون مثل https://xxxx.supabase.co');
+    if (k.length < 30) return msg('s-msg', 'المفتاح مو كامل');
+    var role = '';
+    try { role = JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (e) {}
+    if (role === 'service_role' || /^sb_secret_/.test(k)) return msg('s-msg', 'هذا المفتاح السري service_role، لا تستخدمه. حط مفتاح anon public');
+    localStorage.setItem('adm.url', u); localStorage.setItem('adm.key', k); url = u; key = k; start();
+  };
+  $('l-reset').onclick = function () { localStorage.removeItem('adm.url'); localStorage.removeItem('adm.key'); url = key = ''; show('setup'); };
+
+  // دخول وخروج
+  $('f-login').onsubmit = function (e) {
+    e.preventDefault(); msg('l-msg', '');
+    sb.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-pass').value })
+      .then(function (r) { if (r.error) throw r.error; $('l-pass').value = ''; return gate(); })
+      .catch(function (er) { msg('l-msg', errText(er)); });
+  };
+  $('b-out').onclick = function () { sb.auth.signOut().then(function () { show('login'); }); };
+  $('m-out').onclick = $('b-out').onclick;
+  $('m-copy').onclick = function () {
+    var t = $('m-secret').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { msg('m-msg', 'انتسخ المفتاح', true); }, function () { msg('m-msg', 'ما انتسخ، اكتبه بإيدك'); });
+  };
+
+  // التحقق بخطوتين (Google Authenticator)
+  var mfaFactor = null;
+  function gate() {
+    return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (r) {
+      if (r.error) throw r.error;
+      if (r.data.currentLevel === 'aal2') return loadList();
+      return sb.auth.mfa.listFactors().then(function (f) {
+        if (f.error) throw f.error;
+        var all = (f.data.all || []).filter(function (x) { return x.factor_type === 'totp'; });
+        var ok = all.filter(function (x) { return x.status === 'verified'; })[0];
+        $('m-code').value = ''; msg('m-msg', '');
+        if (ok) { mfaFactor = ok.id; $('m-enroll').classList.add('hidden'); show('mfa'); setTimeout(function () { $('m-code').focus(); }, 50); return; }
+        var old = all.filter(function (x) { return x.status !== 'verified'; });
+        return Promise.all(old.map(function (x) { return sb.auth.mfa.unenroll({ factorId: x.id }); })).then(function () {
+          return sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'adhkar-admin-' + Date.now() });
+        }).then(function (e) {
+          if (e.error) throw e.error;
+          mfaFactor = e.data.id;
+          $('m-qr').src = e.data.totp.qr_code;
+          $('m-secret').textContent = e.data.totp.secret;
+          $('m-open').href = e.data.totp.uri;
+          $('m-enroll').classList.remove('hidden');
+          show('mfa');
+        });
+      });
+    }).catch(function (er) { show('login'); msg('l-msg', errText(er)); });
+  }
+  $('f-mfa').onsubmit = function (e) {
+    e.preventDefault(); msg('m-msg', '');
+    var code = $('m-code').value.replace(/\D/g, '');
+    if (code.length !== 6) return msg('m-msg', 'الرقم لازم 6 أرقام');
+    sb.auth.mfa.challengeAndVerify({ factorId: mfaFactor, code: code })
+      .then(function (r) { if (r.error) throw r.error; $('m-code').value = ''; loadList(); })
+      .catch(function (er) {
+        var m = (er && er.message) || '';
+        msg('m-msg', /invalid|expired|code/i.test(m) ? 'الرقم غلط أو انتهى وقته. اكتب الرقم الجديد اللي بالتطبيق' : errText(er));
+      });
+  };
+
+  // القائمة
+  function status(a) {
+    var t = today();
+    if (!a.active) return ['موقف', 'p-off'];
+    if (a.ends_at < t) return ['منتهي', 'p-off'];
+    if (a.starts_at > t) return ['مجدول', 'p-sch'];
+    return ['يظهر الآن', 'p-live'];
+  }
+  function loadList() {
+    show('list'); msg('list-msg', '');
+    Promise.all([
+      sb.from('ads').select('*').order('ends_at', { ascending: false }),
+      sb.rpc('ad_stats')
+    ]).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      ads = r[0].data || []; stats = {};
+      (r[1].data || []).forEach(function (s) { stats[s.ad_id] = s; });
+      drawList();
+    }).catch(function (e) { msg('list-msg', errText(e)); });
+  }
+  function drawList() {
+    var live = 0, v = 0, c = 0;
+    var html = ads.map(function (a) {
+      var st = status(a), s = stats[a.id] || { views: 0, clicks: 0 };
+      if (st[1] === 'p-live') live++; v += +s.views; c += +s.clicks;
+      var dates = a.starts_at > today() ? 'يبدأ ' + fmt(a.starts_at) + ' · ينتهي ' + fmt(a.ends_at)
+                : fmt(a.starts_at) + ' – ' + fmt(a.ends_at);
+      return '<div class="item" data-id="' + a.id + '">' +
+        ((a.images && a.images[0]) ? '<img src="' + esc(a.images[0]) + '" alt="">' : '<span class="noimg"></span>') +
+        '<div class="tx"><b>' + esc(a.advertiser) + ' · ' + esc(a.title) + '</b><span>' + dates + '</span>' +
+        '<span>' + num(s.views) + ' مشاهدة · ' + num(s.clicks) + ' ضغطة · ' + num(a.duration_s || 15) + ' ث · ' + num((a.images || []).length) + ' صور</span>' +
+        '<span class="pill ' + st[1] + '">' + st[0] + '</span></div>' +
+        '<div class="acts"><button class="sw' + (a.active ? ' on' : '') + '" data-tog aria-label="تشغيل أو إيقاف"></button>' +
+        '<button class="btn ghost" data-edit>تعديل</button></div></div>';
+    }).join('');
+    $('list').innerHTML = html || '<div class="pad sub">ماكو إعلانات بعد. اضغط «إعلان جديد».</div>';
+    $('c-live').textContent = num(live); $('c-views').textContent = num(v); $('c-clicks').textContent = num(c);
+  }
+  $('list').onclick = function (e) {
+    var item = e.target.closest('.item'); if (!item) return;
+    var a = ads.filter(function (x) { return x.id === item.getAttribute('data-id'); })[0];
+    if (e.target.closest('[data-edit]')) return openForm(a);
+    if (e.target.closest('[data-tog]')) {
+      sb.from('ads').update({ active: !a.active }).eq('id', a.id).then(function (r) {
+        if (r.error) return msg('list-msg', errText(r.error));
+        a.active = !a.active; drawList();
+      });
+    }
+  };
+  $('b-new').onclick = function () { openForm(null); };
+  $('b-cancel').onclick = loadList;
+
+  // النموذج
+  function linkKind(l) { if (!l) return 'none'; if (/^https:\/\/wa\.me\//.test(l)) return 'wa'; if (/^tel:/.test(l)) return 'tel'; return 'url'; }
+  function linkShown(l, k) { if (k === 'wa') return l.replace('https://wa.me/', '+'); if (k === 'tel') return l.replace('tel:', ''); return l || ''; }
+  function openForm(a) {
+    editing = a; pics = (a && a.images ? a.images : []).map(function (u) { return { url: u }; });
+    var t = today(), wk = new Date(Date.now() + 3 * 3600 * 1000 + 6 * 86400000).toISOString().slice(0, 10);
+    $('f-title').textContent = a ? 'تعديل الإعلان' : 'إعلان جديد';
+    $('f-adv').value = a ? a.advertiser : ''; $('f-tit').value = a ? a.title : ''; $('f-body').value = a ? (a.body || '') : '';
+    $('f-btn').value = a ? a.button_text : 'زيارة';
+    var k = a ? linkKind(a.link) : 'url';
+    $('f-kind').value = k; $('f-link').value = a ? linkShown(a.link, k) : '';
+    $('f-from').value = a ? a.starts_at : t; $('f-to').value = a ? a.ends_at : wk;
+    $('f-sort').value = a ? a.sort : 0; $('f-act').value = !a || a.active ? '1' : '0';
+    $('f-dur').value = String(a && a.duration_s ? a.duration_s : 15);
+    if (!$('f-dur').value) $('f-dur').value = '15';
+    drawPics();
+    $('f-del-w').classList.toggle('hidden', !a);
+    msg('f-msg', ''); kindChanged(); show('form'); drawPreview();
+  }
+  function kindChanged() {
+    var k = $('f-kind').value;
+    $('w-link').classList.toggle('hidden', k === 'none');
+    $('f-link-l').textContent = k === 'wa' ? 'رقم الواتساب (مع رمز الدولة)' : k === 'tel' ? 'رقم الهاتف' : 'الرابط';
+    $('f-link').placeholder = k === 'url' ? 'https://' : '+9647xxxxxxxxx';
+    drawPreview();
+  }
+  $('f-kind').onchange = kindChanged;
+  function buildLink() {
+    var k = $('f-kind').value, v = $('f-link').value.trim();
+    if (k === 'none') return null;
+    if (k === 'url') { if (!/^https?:\/\/\S+\.\S+/i.test(v)) throw new Error('الرابط لازم يبدي بـ https://'); return v; }
+    var d = v.replace(/[^\d]/g, '').replace(/^00/, '');
+    if (d.indexOf('07') === 0) d = '964' + d.slice(1);
+    if (d.length < 9) throw new Error('الرقم مو كامل');
+    return k === 'wa' ? 'https://wa.me/' + d : 'tel:+' + d;
+  }
+  function drawPics() {
+    var h = pics.map(function (p, i) {
+      return '<div class="th"><img src="' + esc(p.url) + '" alt=""><b data-rm="' + i + '" aria-label="حذف">×</b><i>' + num(i + 1) + '</i></div>';
+    }).join('');
+    if (pics.length < 6) h += '<button type="button" class="addimg" id="addimg">+ صورة</button>';
+    $('imgs').innerHTML = h; pvIdx = 0; drawPreview();
+  }
+  $('imgs').onclick = function (e) {
+    var rm = e.target.closest('[data-rm]');
+    if (rm) { pics.splice(+rm.getAttribute('data-rm'), 1); drawPics(); return; }
+    if (e.target.closest('#addimg')) $('f-file').click();
+  };
+  $('f-file').onchange = function () {
+    var files = Array.prototype.slice.call(this.files || [], 0, 6 - pics.length); this.value = '';
+    files.reduce(function (p, f) {
+      return p.then(function () { return shrink(f).then(function (blob) { pics.push({ blob: blob, url: URL.createObjectURL(blob) }); }); });
+    }, Promise.resolve()).then(drawPics).catch(function () { msg('f-msg', 'ما كدرت أقرا وحدة من الصور'); drawPics(); });
+  };
+  // تصغير الصورة قبل الرفع حتى تنزل بسرعة بالتطبيق
+  function shrink(file) {
+    return new Promise(function (ok, bad) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var w = Math.min(1200, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? ok(b) : bad(); }, 'image/jpeg', 0.84);
+      };
+      img.onerror = bad; img.src = u;
+    });
+  }
+  // المعاينة تقلب الصور مثل التطبيق (أسرع شوية حتى تشوفها)
+  pvTimer = setInterval(function () {
+    if ($('v-form').classList.contains('hidden') || pics.length < 2) return;
+    pvIdx++; var im = document.querySelectorAll('#preview .adb-img');
+    for (var k = 0; k < im.length; k++) im[k].classList.toggle('on', k === pvIdx % im.length);
+  }, 2500);
+  ['f-adv','f-tit','f-body','f-btn'].forEach(function (id) { $(id).oninput = drawPreview; });
+  function drawPreview() {
+    var hasBtn = $('f-kind').value !== 'none';
+    var media = pics.length ? '<div class="adb-media">' + pics.map(function (p, i) {
+      return '<img class="adb-img' + (i === pvIdx % pics.length ? ' on' : '') + '" src="' + esc(p.url) + '" alt="">'; }).join('') + '</div>' : '';
+    $('preview').innerHTML = '<section class="adb"><div class="adb-head"><span class="adb-tag">إعلان</span><span class="adb-why">يدعم بقاء التطبيق مجانياً</span></div>' +
+      media +
+      '<div class="adb-body"><div class="adb-from">' + esc($('f-adv').value) + '</div><h3 class="adb-title">' + esc($('f-tit').value || 'العنوان') + '</h3>' +
+      ($('f-body').value ? '<p class="adb-text">' + esc($('f-body').value) + '</p>' : '') +
+      (hasBtn ? '<div class="adb-foot"><span class="adb-btn">' + esc($('f-btn').value || 'زيارة') + '</span></div>' : '') + '</div></section>';
+  }
+  $('f-ad').onsubmit = function (e) {
+    e.preventDefault(); msg('f-msg', '');
+    var row;
+    try {
+      if ($('f-to').value < $('f-from').value) throw new Error('تاريخ النهاية لازم يكون بعد البداية');
+      row = {
+        advertiser: $('f-adv').value.trim(), title: $('f-tit').value.trim(), body: $('f-body').value.trim() || null,
+        button_text: $('f-btn').value.trim() || 'زيارة', link: buildLink(),
+        starts_at: $('f-from').value, ends_at: $('f-to').value,
+        sort: parseInt($('f-sort').value, 10) || 0, active: $('f-act').value === '1',
+        duration_s: parseInt($('f-dur').value, 10) || 15
+      };
+      if (!pics.length) throw new Error('ضيف صورة وحدة على الأقل');
+    } catch (er) { return msg('f-msg', er.message); }
+    $('f-save').disabled = true;
+    // نرفع الصور الجديدة بالترتيب، ونخلي القديمة مثل ما هي
+    var up = pics.reduce(function (p, pic) {
+      return p.then(function (list) {
+        if (!pic.blob) { list.push(pic.url); return list; }
+        var path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+        return sb.storage.from(BUCKET).upload(path, pic.blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+          .then(function (r) {
+            if (r.error) throw r.error;
+            pic.url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; delete pic.blob;
+            list.push(pic.url); return list;
+          });
+      });
+    }, Promise.resolve([]));
+    up.then(function (urls) {
+      row.images = urls;
+      return editing ? sb.from('ads').update(row).eq('id', editing.id) : sb.from('ads').insert(row);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      $('f-save').disabled = false; loadList();
+    }).catch(function (er) { $('f-save').disabled = false; msg('f-msg', errText(er)); });
+  };
+  $('f-del').onclick = function () {
+    if (!editing || !confirm('تحذف هذا الإعلان؟ ما يرجع.')) return;
+    sb.from('ads').delete().eq('id', editing.id).then(function (r) {
+      if (r.error) return msg('f-msg', errText(r.error));
+      loadList();
+    });
+  };
+
+  start();
+})();
+</script>
+</body>
+</html>
