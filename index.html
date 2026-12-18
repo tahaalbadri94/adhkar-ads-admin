@@ -136,8 +136,26 @@
     <div class="sec">الإعلانات</div>
     <div class="panel" id="list"></div>
     <button class="add" id="b-new">+ إعلان جديد</button>
+    <button class="add" id="b-push">إرسال إشعار لمستخدمي التطبيق</button>
     <p class="note">المشاهدة تنحسب مرة وحدة لكل جهاز باليوم. الإعلان يختفي من التطبيق لحاله بعد تاريخ النهاية.</p>
     <p class="msg" id="list-msg"></p>
+  </section>
+
+  <!-- الإشعارات -->
+  <section id="v-push" class="hidden">
+    <div class="bar"><h1>إرسال إشعار</h1><button class="btn ghost" id="p-back">رجوع</button></div>
+    <form class="panel pad" id="f-push">
+      <label>العنوان</label><input id="p-tit" maxlength="80" required>
+      <label>النص</label><textarea id="p-body" maxlength="400" required></textarea>
+      <label>رابط يفتح عند الضغط (اختياري)</label><input id="p-link" class="ltr" placeholder="https://">
+      <label>يوصل لمستخدمي لغة</label>
+      <select id="p-lang"><option value="">كل اللغات</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="tr">Türkçe</option></select>
+      <button class="btn wide" type="submit" id="p-send">إرسال</button>
+      <p class="msg" id="p-msg"></p>
+    </form>
+    <p class="note">الإشعار يوصل خلال ~١٥ دقيقة، أو أسرع إذا فتح المستخدم التطبيق. يوصل بس للي عندهم نسخة ١.٣.٧ أو أحدث، ويبقى متاح ٧ أيام.</p>
+    <div class="sec">آخر الإشعارات</div>
+    <div class="panel" id="p-list"></div>
   </section>
 
   <!-- النموذج -->
@@ -196,7 +214,7 @@
   var sb = null, ads = [], stats = {}, editing = null, pics = [], pvTimer = null, pvIdx = 0;
   // pics: [{url}] للصور المرفوعة، أو [{blob, url}] للجديدة
 
-  function show(v) { ['setup','login','mfa','list','form'].forEach(function (n) { $('v-' + n).classList.toggle('hidden', n !== v); }); window.scrollTo(0, 0); }
+  function show(v) { ['setup','login','mfa','list','form','push'].forEach(function (n) { $('v-' + n).classList.toggle('hidden', n !== v); }); window.scrollTo(0, 0); }
   function msg(id, text, ok) { var m = $(id); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' err') : ''); }
   function errText(e) {
     var m = (e && (e.message || e.error_description)) || String(e);
@@ -327,6 +345,50 @@
     }
   };
   $('b-new').onclick = function () { openForm(null); };
+
+  // ===== الإشعارات =====
+  var LANGN = { '': 'كل اللغات', ar: 'العربية', en: 'English', fr: 'Français', ru: 'Русский', zh: '中文', hi: 'हिन्दी', tr: 'Türkçe' };
+  var pushes = [];
+  function loadPush() {
+    show('push'); msg('p-msg', '');
+    sb.from('push_messages').select('*').order('id', { ascending: false }).limit(20).then(function (r) {
+      if (r.error) return msg('p-msg', errText(r.error));
+      pushes = r.data || []; drawPush();
+    });
+  }
+  function drawPush() {
+    $('p-list').innerHTML = pushes.map(function (m) {
+      var d = new Date(new Date(m.created_at).getTime() + 3 * 3600 * 1000).toISOString();
+      return '<div class="item" data-id="' + m.id + '"><div class="tx"><b>' + esc(m.title) + '</b><span>' + esc(m.body) + '</span>' +
+        '<span>' + fmt(d.slice(0, 10)) + ' ' + num(d.slice(11, 16)) + ' · ' + esc(LANGN[m.lang || ''] || m.lang) + (m.link ? ' · ' + esc(m.link) : '') + '</span></div>' +
+        '<div class="acts"><button class="btn danger" data-del>حذف</button></div></div>';
+    }).join('') || '<div class="pad sub">ماكو إشعارات بعد.</div>';
+  }
+  $('b-push').onclick = loadPush;
+  $('p-back').onclick = loadList;
+  $('p-list').onclick = function (e) {
+    var item = e.target.closest('.item'); if (!item || !e.target.closest('[data-del]')) return;
+    if (!confirm('تحذف هذا الإشعار؟ اللي وصلهم يبقى عندهم.')) return;
+    sb.from('push_messages').delete().eq('id', item.getAttribute('data-id')).then(function (r) {
+      if (r.error) return msg('p-msg', errText(r.error));
+      loadPush();
+    });
+  };
+  $('f-push').onsubmit = function (e) {
+    e.preventDefault();
+    var link = $('p-link').value.trim();
+    if (link && !/^https:\/\//.test(link)) return msg('p-msg', 'الرابط لازم يبدي بـ https://');
+    var row = { title: $('p-tit').value.trim(), body: $('p-body').value.trim(), link: link || null, lang: $('p-lang').value || null };
+    if (!row.title || !row.body) return msg('p-msg', 'اكتب العنوان والنص');
+    if (!confirm('ترسل هذا الإشعار لـ ' + LANGN[row.lang || ''] + '؟')) return;
+    $('p-send').disabled = true;
+    sb.from('push_messages').insert(row).then(function (r) {
+      $('p-send').disabled = false;
+      if (r.error) return msg('p-msg', errText(r.error));
+      $('p-tit').value = ''; $('p-body').value = ''; $('p-link').value = '';
+      loadPush(); msg('p-msg', 'انرسل. يوصل خلال ربع ساعة تقريباً.', true);
+    });
+  };
   $('b-cancel').onclick = loadList;
 
   // النموذج
